@@ -22,7 +22,7 @@
 
 ### 🤺健康打卡常见问题汇总
 
-**1、提交的部分数据未填写，如何填写对应的数据？**
+**1、提交的部分数据未填写，或报错areaStr为空，获取不到，如何填写对应的数据？**
 
 打开 17wanxiao.py 修改部分代码，去掉对应注释（选中代码，使用 ctrl + / 去掉注释）（敲重点，不然就语法错误，实在还是错误，复制下面代码粘贴覆盖对应位置再修改即可）。
 此方法修改的只有 json 字段，因此下面的 message 仍为会为 None，并没关系 [#27](https://github.com/ReaJason/17wanxiaoCheckin-Actions/issues/27)。
@@ -62,7 +62,7 @@ else:
 
 **2、健康打卡数据很奇怪，我们是第二类健康打卡，但是还是打的第一类健康打卡？**
 
-由于没有获取哪一类的方法，所以第二类健康打卡的兄弟出现这个情况需要自己修改一下代码，将第一类健康打卡的代码全部注释，把第二类健康打卡缩进取消 [#35](https://github.com/ReaJason/17wanxiaoCheckin-Actions/issues/35)。
+由于没有获取哪一类的方法，所以第二类健康打卡的兄弟出现这个情况需要自己修改一下代码，将第一类健康打卡的代码全部注释，把第二类健康打卡缩进取消。
 
 ```python
 # # 获取第一类健康打卡的参数
@@ -153,7 +153,7 @@ check_dict_list.append(healthy_check_dict)
 
 **6、我们打卡感觉差别好大，我没辙了，请求适配！**
 
-加群（在 issue 里面），或者 email给我你的账号信息
+加群（在 issue 里面，点进去，暗号也在里边！），或者 email给我你的账号信息
 
 ## ❄二、校内打卡
 
@@ -184,9 +184,3 @@ def get_ap():
 ```
 
 如果没有进行校内打卡，可尝试更换获取校内打卡模板id的接口。 [#25](https://github.com/ReaJason/17wanxiaoCheckin-Actions/issues/25)
-
-### 💫赞赏
- 
-如果你觉得有帮到你的话，欢迎给我打赏一杯奶茶~~
-
-<img src="https://cdn.jsdelivr.net/gh/ReaJason/17wanxiaoCheckin-Actions/Pictures/支付宝.jpg" width="300"/><img src="https://cdn.jsdelivr.net/gh/ReaJason/17wanxiaoCheckin-Actions/Pictures/微信.png" width="300"/>
