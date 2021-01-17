@@ -22,7 +22,7 @@
 
 ### 🤺健康打卡常见问题汇总
 
-**1、提交的部分数据未填写，或报错areaStr为空，获取不到，如何填写对应的数据？**
+**1、提交的部分数据未填写，或报错 areaStr 为空，获取不到，如何填写对应的数据？**
 
 打开 17wanxiao.py 修改部分代码，去掉对应注释（选中代码，使用 ctrl + / 去掉注释）（敲重点，不然就语法错误，实在还是错误，复制下面代码粘贴覆盖对应位置再修改即可）。
 此方法修改的只有 json 字段，因此下面的 message 仍为会为 None，并没关系 [#27](https://github.com/ReaJason/17wanxiaoCheckin-Actions/issues/27)。
@@ -149,11 +149,59 @@ check_dict_list.append(healthy_check_dict)
 ```
 **5、我们学校数据很多都获取不了，数据也不对，怎么办？**
 
-自己抓包，根据上面的一些提示，修改代码
+可以自己抓包，根据上面的一些提示，修改代码
 
-**6、我们打卡感觉差别好大，我没辙了，请求适配！**
+也可以加群寻求帮助（在 issue 里面，点进去，暗号也在里边！），或者 email 给我你的账号信息请求适配你们学校（我尽量）
 
-加群（在 issue 里面，点进去，暗号也在里边！），或者 email给我你的账号信息
+**6、我们放假了，可是脚本打卡的地址仍然在学校，有些 选项也没有更新，怎么办？**
+
+首先可以尝试打开手机完美校园app，进行一次手动打卡，信息全部正确选填好，再使用脚本打一次卡，如果位置没改过来即修改代码，修改代码有一个问题，多人打卡的代码如何修改（每个人的家都不一样）？
+
+请先尝试本校的打卡数据能否获取脚本上次打卡的地址，先使用一个账号信息，修改地址，进行一次打卡，然后把修改地址的代码注释，再进行一次打卡查看地址是否为上次修改的地址（此时代码已没指定地址，完全是获取上次打卡信息），如果行，那每个账号都如此操作一顿，再进行多人打卡，如果不行，那取消多人打卡，每个账号用一套代码（或每个账号用一个云函数），通过代码修改地址达到效果（看不懂，是我的问题，我表述不清了，泪目）
+
+```python
+# 获取第一类健康打卡的参数
+json1 = {"businessType": "epmpics",
+         "jsonData": {"templateid": "pneumonia", "token": token},
+         "method": "userComeApp"}
+post_dict = get_post_json(json1)
+
+if post_dict:
+    # 第一类健康打卡
+    # print(post_dict)
+
+    # 修改温度等参数
+    for j in post_dict['updatainfo']:  # 这里获取打卡json字段的打卡信息，微信推送的json字段
+        if j['propertyname'] == 'temperature':  # 找到propertyname为temperature的字段
+            j['value'] = '36.2'  # 由于原先为null，这里直接设置36.2（根据自己学校打卡选项来）
+        if j['propertyname'] == '举一反三即可':
+            j['value'] = '举一反三即可'
+
+    # 修改地址，依照自己完美校园，查一下地址即可（坐标拾取：http://api.map.baidu.com/lbsapi/getpoint/）
+    post_dict['areaStr'] = '{"streetNumber":"89号","street":"建设东路","district":"","city":"新乡市","province":"河南省",' \
+                           '"town":"","pois":"河南师范大学(东区)","lng":113.91572178314209,' \
+                           '"lat":35.327695868943984,"address":"牧野区建设东路89号河南师范大学(东区)","text":"河南省-新乡市",' \
+                           '"code":""} '
+    healthy_check_dict = healthy_check_in(token, post_dict)
+    check_dict_list.append(healthy_check_dict)
+else:
+    # 获取第二类健康打卡参数
+    post_dict = get_recall_data(token)
+    # 第二类健康打卡
+    healthy_check_dict = receive_check_in(token, custom_id_dict['customerId'], post_dict)
+    check_dict_list.append(healthy_check_dict)
+```
+
+**7、信息推送太过复杂，每次看得我眼花缭乱的，要晕了，要晕了，怎么办？**
+
+可尝试将`438-446`代码删除，改为只留下如下这个样子。
+
+~~~python
+                log_info.append(f"""#### {name}{check['type']}打卡信息：
+```
+{check['res']}
+```""")
+~~~
 
 ## ❄二、校内打卡
 
@@ -176,11 +224,45 @@ check_dict_list.append(healthy_check_dict)
 
 ```python
 def get_ap():
-    now_time = datetime.datetime.now() + datetime.timedelta(hours=8)
+    now_time = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
     am = 0 <= now_time.hour < 12
     pm = 12 <= now_time.hour < 17
     ev = 17 <= now_time.hour <= 23
     return [am, pm, ev]
+```
+
+**2、放假回家了如何取消校内打卡？**
+
+请注释掉 17wanxiao.py 代码 `285-303` 行（或者删掉），最后一行的 return 一定要留住，不然推送啥也没看见，可别把自己急着了。
+
+```python
+# 获取校内打卡ID
+id_list = get_id_list(token, custom_id_dict['customerAppTypeId'])
+# print(id_list)
+if not id_list:
+    return check_dict_list
+
+# 校内打卡
+# for index, i in enumerate(id_list):
+#     if ape_list[index]:
+#         # print(i)
+#         logging.info(f"-------------------------------{i['templateid']}-------------------------------")
+#         json2 = {"businessType": "epmpics",
+#                  "jsonData": {"templateid": i['templateid'], "customerAppTypeRuleId": i['id'],
+#                               "stuNo": post_dict['stuNo'],
+#                               "token": token}, "method": "userComeAppSchool",
+#                  "token": token}
+#         campus_dict = get_post_json(json2)
+#         campus_dict['areaStr'] = post_dict['areaStr']
+#         for j in campus_dict['updatainfo']:
+#             if j['propertyname'] == 'temperature':
+#                 j['value'] = '36.4'
+#             if j['propertyname'] == 'symptom':
+#                 j['value'] = '无症状'
+#         campus_check_dict = campus_check_in(username, token, campus_dict, i['id'])
+#         check_dict_list.append(campus_check_dict)
+#         logging.info("--------------------------------------------------------------")
+return check_dict_list
 ```
 
 如果没有进行校内打卡，可尝试更换获取校内打卡模板id的接口。 [#25](https://github.com/ReaJason/17wanxiaoCheckin-Actions/issues/25)
