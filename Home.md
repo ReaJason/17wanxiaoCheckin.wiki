@@ -22,7 +22,7 @@
 
 ### 🤺健康打卡常见问题汇总
 
-**1、提交的部分数据未填写，或报错 areaStr 为空，获取不到，如何填写对应的数据？**
+**1、提交的部分数据未填写，或报错 {'msg': '参数不合法', 'code': '10002', 'data': 'areaStr can not be null'}，如何填写对应的数据？**
 
 打开 17wanxiao.py 修改部分代码，去掉对应注释（选中代码，使用 ctrl + / 去掉注释）（敲重点，不然就语法错误，实在还是错误，复制下面代码粘贴覆盖对应位置再修改即可）。
 此方法修改的只有 json 字段，因此下面的 message 仍为会为 None，并没关系 [#27](https://github.com/ReaJason/17wanxiaoCheckin-Actions/issues/27)。
@@ -45,7 +45,7 @@ if post_dict:
         if j['propertyname'] == '举一反三即可':
             j['value'] = '举一反三即可'
 
-    # 修改地址，依照自己完美校园，查一下地址即可
+    # 修改地址 areaStr can not be null ，依照自己完美校园，查一下地址即可
     post_dict['areaStr'] = '{"streetNumber":"89号","street":"建设东路","district":"","city":"新乡市","province":"河南省",' \
                            '"town":"","pois":"河南师范大学(东区)","lng":113.91572178314209,' \
                            '"lat":35.327695868943984,"address":"牧野区建设东路89号河南师范大学(东区)","text":"河南省-新乡市",' \
@@ -106,52 +106,13 @@ check_dict_list.append(healthy_check_dict)
 "latitude": "",  # 请在此处填写需要打卡位置的latitude
 ```
 
-**4、deptid获取不到，TypeError：'NoneType' object is not subscriptable，报错裂开？**
+**4、deptid获取不到，TypeError：'NoneType' object is not subscriptable，报错裂开？（已修复，Bug 转移）**
 
-首先先手机正确填写所有信息打一次卡，然后运行一次脚本，看能不能获取到，如果获取不到那就改代码。
-
-抓包获取自己的打卡信息，修改17wanxiao.py里面的get_post_json函数下面的代码。
-
-```python
- post_dict = {
-            "areaStr": data['areaStr'],
-            "deptStr": data['deptStr'],
-            "deptid": data['deptStr']['deptid'],
-            "customerid": data['customerid'],
-            "userid": data['userid'],
-            "username": data['username'],
-            "stuNo": data['stuNo'],
-            "phonenum": data['phonenum'],
-            "templateid": data['templateid'],
-            "updatainfo": [{"propertyname": i["propertyname"], "value": i["value"]} for i in
-                           data['cusTemplateRelations']],
-            "checkbox": [{"description": i["decription"], "value": i["value"]} for i in
-                         data['cusTemplateRelations']],
-        }
-```
-修改为：（一共修改五处），格式具体参考 [此处](https://github.com/JasperGan-gyc/17wanxiaoCheckin-Actions/blob/master/17wanxiao.py#L41)。
-
-```python
- post_dict = {
-            "areaStr": 你抓取的areaStr,   # 修改第一处
-            "deptStr": 你抓取的deptStr,  # 修改第二处
-            "deptid":  你抓取的deptid,   # 修改第三处
-            "customerid": data['customerid'],
-            "userid": data['userid'],
-            "username": data['username'],
-            "stuNo": 你抓取的stuNo,   # 修改第四处
-            "phonenum": data['phonenum'],
-            "templateid": data['templateid'],
-            "updatainfo": 你抓取的updatainfo,   # 修改第五处
-            "checkbox": [{"description": i["decription"], "value": i["value"]} for i in
-                         data['cusTemplateRelations']],
-        }
-```
 **5、我们学校数据很多都获取不了，数据也不对，怎么办？**
 
-可以自己抓包，根据上面的一些提示，修改代码
+可以自己抓包，根据上面的问题 1 的提示，修改代码
 
-也可以加群寻求帮助（在 issue 里面，点进去，暗号也在里边！），或者 email 给我你的账号信息请求适配你们学校（我尽量）
+也可以加群寻求帮助（在 issue 里面，点进去，暗号也在里边！）
 
 **6、我们放假了，可是脚本打卡的地址仍然在学校，有些选项也没有更新，怎么办？**
 
@@ -194,7 +155,25 @@ else:
 
 **7、信息推送太过复杂，每次看得我眼花缭乱的，要晕了，要晕了，怎么办？**
 
-可尝试将`441-449`代码删除，改为只留下如下这个样子。
+可尝试将找到如下代码：
+
+~~~python
+				log_info.append(
+    f"""#### {name}{check['type']}打卡信息：
+```
+{json.dumps(check['check_json'], sort_keys=True, indent=4, ensure_ascii=False)}
+```
+------
+| Text                           | Message |
+| :----------------------------------- | :--- |
+{post_msg}
+------
+```
+{check['res']}
+```""")
+~~~
+
+改为（删掉中间那么多行）：
 
 ~~~python
                 log_info.append(f"""#### {name}{check['type']}打卡信息：
@@ -239,7 +218,7 @@ def get_ap():
 
 **2、放假回家了如何取消校内打卡？**
 
-请注释掉 17wanxiao.py 代码 `281-305` 行（或者删掉），最后一行的 return 一定要留住，不然推送啥也没看见，可别把自己急着了。
+请注释掉 17wanxiao.py 如下代码（或者删掉），最后一行的 return 一定要留住，不然推送啥也没看见，可别把自己急着了。
 
 ```python
 # 获取校内打卡ID
