@@ -1,3 +1,4 @@
+# Welcome to [17wanxiaoCheckin](https://github.com/ReaJason/17wanxiaoCheckin) Wiki!🌟
 ## 部署教程
 1. [华为云函数部署](https://github.com/ReaJason/17wanxiaoCheckin/wiki/%E5%8D%8E%E4%B8%BA%E4%BA%91%E9%83%A8%E7%BD%B2)
 2. [阿里云函数部署](https://github.com/ReaJason/17wanxiaoCheckin/wiki/%E9%98%BF%E9%87%8C%E4%BA%91%E5%87%BD%E6%95%B0%E9%83%A8%E7%BD%B2)
