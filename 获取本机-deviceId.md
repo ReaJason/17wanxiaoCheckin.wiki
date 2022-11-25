@@ -2,7 +2,7 @@
 - 抓包工具不限，只要能抓 https 即可
 
 ## 方式一
-### 抓取环境：
+### 抓取环境
 - 手机：android 10
 - 抓包工具：Progress Telerik Fiddler Classic v5.0.20211.51073
 - 完美校园版本： 3.6.3
