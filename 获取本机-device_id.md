@@ -15,7 +15,7 @@
 ![启动完美校园](https://user-images.githubusercontent.com/48389642/203896982-e05530d0-f7fa-4384-8a4b-8cfff8372d13.png)
 
 ## 方式二
-> 此方式限制全部应用中有校园卡这一项的小伙伴
+> 此方式只适用于 [全部应用] 中有 [校园卡] 这一项的小伙伴
 
 ![1](https://user-images.githubusercontent.com/48389642/203898783-0e52d3bf-21c1-448a-a622-b35aa44c0c8f.jpg)
 
@@ -31,6 +31,6 @@
 ![校园卡](https://user-images.githubusercontent.com/48389642/203898972-38434cea-1d61-4ae0-ae5b-9c0b036ab6e3.png)
 
 ## 方式三
-> 此方式限制设备能使用 xposed 模块
+> 此方式只适用于设备能使用 xposed 模块
 
 博客链接 -> [https://reajason.github.io/2021/04/18/17wanxiaoHookGetDeviceId/](https://reajason.github.io/2021/04/18/17wanxiaoHookGetDeviceId/)
